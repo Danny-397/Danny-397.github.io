@@ -7,12 +7,13 @@ name: Uptime
 # repo while anything is down: it opens the issue, comments on it while the outage
 # lasts, and closes it once everything answers again.
 #
-# WHY ONCE A DAY, AND WHY IN THIS REPO
+# WHY SITES DAILY BUT BACKENDS WEEKLY, AND WHY IN THIS REPO
 # Render's 750 free instance-hours are shared by every free service on the account,
 # and when they run out Render suspends ALL of them. Each ping wakes a sleeping
-# backend for ~15 minutes, so a daily check costs ~8 h/month per backend; an hourly
-# one would cost the whole allowance. GitHub pauses scheduled workflows after 60 days
-# with no commits, and this is the repo that gets committed to most often.
+# backend for ~15 minutes: daily, that was ~30 h/month for four backends, so the
+# backends are checked on Mondays (and on a manual run) only. The sites cost no
+# Render hours and are checked every day. GitHub pauses scheduled workflows after
+# 60 days with no commits, and this is the repo that gets committed to most often.
 
 on:
   schedule:
@@ -43,12 +44,18 @@ jobs:
         run: |
           # name|url — backends first. A cold Render instance takes ~50 s to boot,
           # so each URL gets a 120 s timeout and one retry before it counts as down.
+          # Backends (onrender.com) only on Mondays and manual runs: see the top.
+          if [ "$(date -u +%u)" = 1 ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            backends=yes
+          else
+            backends=no
+            echo "Backends are checked on Mondays only (Render free hours); sites only today."
+          fi
           targets="
           QuantumSafe API|https://quantumsafe-api.onrender.com/health
           Tradeski API|https://tradeski.onrender.com/health
           AlphaGlyph API|https://trading-bot-jy87.onrender.com/health
           RL Trader API|https://rl-for-crypto-and-stocks.onrender.com/health
-          RL Chess mirror|https://rl-chess-engine.onrender.com/health
           Portfolio|https://danny-397.github.io/
           RL Chess|https://rlchess.xyz/
           QuantumSafe site|https://quantumsafescan.com/
@@ -61,6 +68,7 @@ jobs:
           while IFS='|' read -r name url; do
             [ -z "$name" ] && continue
             name="$(echo "$name" | xargs)"
+            case "$url" in *onrender.com*) [ "$backends" = yes ] || continue ;; esac
             code=000
             for attempt in 1 2; do
               code=$(curl -s -o /dev/null -L -m 120 -w '%{http_code}' "$url" || true)
@@ -74,6 +82,7 @@ jobs:
               down="${down}- **${name}**: HTTP ${code} from ${url}"$'\n'
             fi
           done <<< "$targets"
+          echo "backends=$backends" >> "$GITHUB_OUTPUT"
           {
             echo "down<<EOF"
             printf '%s' "$down"
@@ -84,8 +93,10 @@ jobs:
       # (id="hosting-status") and the affected chips turn to `tag warn` with a
       # "Backend paused ..." title -- see PUBLISHING.md. This removes both on the
       # first day everything answers, so the note can't outlive the outage.
+      # Only on a day the backends were checked: otherwise "nothing down" says
+      # nothing about them.
       - name: Take down the hosting-status note once everything answers
-        if: steps.probe.outputs.down == ''
+        if: steps.probe.outputs.down == '' && steps.probe.outputs.backends == 'yes'
         run: |
           if python tools/clear_status_note.py; then
             git config user.name "github-actions[bot]"
@@ -99,6 +110,7 @@ jobs:
       - name: Open, update or close the outage issue
         env:
           DOWN: ${{ steps.probe.outputs.down }}
+          BACKENDS: ${{ steps.probe.outputs.backends }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           gh label create uptime --color B60205 --description "A site or backend is down" --force >/dev/null
@@ -112,6 +124,6 @@ jobs:
               gh issue create --label uptime --title "Outage: a site or backend is down" --body "$body"
             fi
             exit 1   # also mark the run red, so it shows on the Actions tab
-          elif [ -n "$open" ]; then
+          elif [ -n "$open" ] && [ "$BACKENDS" = yes ]; then
             gh issue close "$open" --comment "Everything answered on ${today}. Run: ${RUN_URL}"
           fi

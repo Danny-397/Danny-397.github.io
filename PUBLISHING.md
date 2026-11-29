@@ -113,10 +113,10 @@ the note, turns those chips back to `tag live`, commits, and requests a Pages
 build. Run it yourself with `--check` to see what it would remove.
 
 Both outages traced to the same cause: Render's 750 free instance-hours are per
-*workspace* per month, shared across all five backends (AlphaGlyph, Tradeski,
-QuantumSafe, RL-Trader, and the RL-Chess mirror), and running them out suspends
-every free service until the 1st of the next month. It happened again on
-2026-10-28.
+*workspace* per month, shared across the four backends (AlphaGlyph, Tradeski,
+QuantumSafe and RL-Trader), and running them out suspends every free service
+until the 1st of the next month. It happened again on 2026-10-28 and 2026-11-29.
+The RL-Chess mirror was retired on 2026-11-29: rlchess.xyz never used it.
 
 ### The hour budget
 
@@ -128,10 +128,14 @@ person who opens the page (below).
 
 | Spender | Hours / month |
 |---|---|
-| AlphaGlyph market-hours keepalive (09:00-16:30 ET weekdays, `keepwarm.yml` + self-ping) | ~165 |
-| Daily `uptime.yml` (5 backends x 15 min x 30 days; AlphaGlyph is already awake for it on weekdays) | ~30 |
-| **Fixed total** | **~195** |
-| Left for visitors | ~555, i.e. about 2,200 wakes a month |
+| Weekly `uptime.yml` (4 backends x 15 min x ~4 Mondays) | ~4 |
+| **Fixed total** | **~4** |
+| Left for visitors | ~745, i.e. about 3,000 wakes a month |
+
+Until 2026-11-29 AlphaGlyph also kept itself awake on weekdays (`keepwarm.yml`
+plus a self-ping, ~205 h), the uptime check woke every backend daily (~30 h),
+and the cap still ran out near the end of each month. Both are gone; AlphaGlyph's
+self-ping is opt-in (`KEEPALIVE=1`) for a paid plan.
 
 Where each site wakes its backend (2026-10-30):
 

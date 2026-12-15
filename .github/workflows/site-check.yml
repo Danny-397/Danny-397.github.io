@@ -1,0 +1,44 @@
+name: Site check
+
+# Loads every page of the 7 project sites in a real browser (desktop + phone
+# width) and fails if a page errors, overflows sideways, shows broken text, has
+# a broken link, or the chess engine stops answering. See tools/site_check.py.
+#
+# Started each morning by the "Daily site check" Claude scheduled task, which
+# reads the result (its cloud sandbox cannot reach the sites itself). The
+# schedule below is only a backup in case that dispatch does not happen.
+#
+# Costs NO Render hours: the script aborts every *.onrender.com request.
+# Backends are covered by uptime.yml on Mondays.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 11 * * *"   # daily, 11:41 UTC (backup)
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Playwright
+        run: |
+          pip install playwright==1.61.0
+          python -m playwright install --with-deps chromium
+      - name: Check every site
+        run: python tools/site_check.py 2>&1 | tee report.txt; exit ${PIPESTATUS[0]}
+      - name: Summary
+        if: always()
+        run: |
+          { echo '```'; cat report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

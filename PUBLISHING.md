@@ -139,8 +139,10 @@ self-ping is opt-in (`KEEPALIVE=1`) for a paid plan.
 
 Where each site wakes its backend (2026-10-30):
 
-- Portfolio `warm.js`: the one project card a reader hovers, focuses or keeps on
-  screen 1.5 s, once per session.
+- Portfolio `warm.js`: the one project card a reader shows interest in: the mouse
+  moved onto it and still there 0.6 s later, a click or tap, or keyboard focus.
+  Once per session. Scrolling past wakes nothing (until 2026-12-15 a card kept
+  on screen 1.5 s counted, so a reader who scrolled the page woke all four).
 - AlphaGlyph landing: hover/focus/tap on a link to a tool page. The tool pages
   themselves call the API, since opening one is the request.
 - QuantumSafe landing: the Codebase or Website scan tabs. The Snippet scanner

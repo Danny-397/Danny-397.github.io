@@ -77,6 +77,11 @@ jobs:
             done
             if [ "$code" -ge 200 ] && [ "$code" -lt 400 ]; then
               echo "up    $code  $name"
+            elif [ "$code" = 429 ]; then
+              # 429 = something answered "slow down" (seen from Render's edge while
+              # a free instance wakes; /health is exempt from the apps' own limiters).
+              # The server is reachable, so it is not an outage.
+              echo "up    $code  $name (rate-limited, counted as up)"
             else
               echo "DOWN  $code  $name"
               down="${down}- **${name}**: HTTP ${code} from ${url}"$'\n'

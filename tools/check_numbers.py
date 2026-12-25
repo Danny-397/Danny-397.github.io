@@ -14,6 +14,11 @@ SOURCES
                   (matrix jobs run the same suite, so the largest count is used)
     Week span     first commit of the oldest project -> newest commit of any project
 
+BATCHING
+    Counts only need updating once the real total is BATCH or more ahead of the
+    site, so a few new tests don't mean a new update. A count that is too HIGH
+    always fails: the site must never claim more tests than exist.
+
 USAGE
     python tools/check_numbers.py          # exit 1 and list every stale figure
     python tools/check_numbers.py --fix    # rewrite them in place
@@ -44,6 +49,7 @@ TESTED = {
     "RL-for-Crypto-and-stocks-": "CI",
     "RL-Chess-Engine": "tests",
 }
+BATCH = 50  # new tests to collect before the site needs updating
 PROJECTS = list(TESTED) + ["neural-canvas"]
 
 
@@ -89,7 +95,7 @@ class Claim:
     def __init__(self, label: str, file: str, pattern: str, expected: str):
         self.label, self.file, self.pattern, self.expected = label, file, pattern, expected
 
-    def check(self, fix: bool) -> bool:
+    def check(self, fix: bool, batching: bool = False) -> bool:
         path = SITE / self.file
         text = path.read_text(encoding="utf-8")
         m = re.search(self.pattern, text)
@@ -101,6 +107,9 @@ class Claim:
         found = m.group(1)
         if found == self.expected:
             print(f"ok            {self.label}: {found}")
+            return True
+        if batching and not fix and int(found.replace(",", "")) < int(self.expected.replace(",", "")):
+            print(f"ok (batched)  {self.label}: {found}, now {self.expected}")
             return True
         print(f"STALE         {self.label}: site says {found}, source says {self.expected}")
         if fix:
@@ -147,7 +156,9 @@ def main() -> int:
         Claim("summary: Tradeski tests", "research-summary.md",
               r"retrieval-grounded assistant, (\d+) tests", str(counts["Tradeski"])),
     ]
-    results = [c.check(args.fix) for c in claims]
+    m = re.search(claims[0].pattern, (SITE / claims[0].file).read_text(encoding="utf-8"))
+    batching = bool(m) and total - int(m.group(1).replace(",", "")) < BATCH
+    results = [c.check(args.fix, batching) for c in claims]
     if all(results):
         return 0
     if not args.fix:

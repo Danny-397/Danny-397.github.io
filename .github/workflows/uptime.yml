@@ -65,13 +65,15 @@ jobs:
           Neural Canvas|https://danny-397.github.io/neural-canvas/
           "
           down=""
+          body=$(mktemp)
           while IFS='|' read -r name url; do
             [ -z "$name" ] && continue
             name="$(echo "$name" | xargs)"
             case "$url" in *onrender.com*) [ "$backends" = yes ] || continue ;; esac
             code=000
             for attempt in 1 2; do
-              code=$(curl -s -o /dev/null -L -m 120 -w '%{http_code}' "$url" || true)
+              : > "$body"
+              code=$(curl -s -o "$body" -L -m 120 -w '%{http_code}' "$url" || true)
               [ "$code" -ge 200 ] && [ "$code" -lt 400 ] && break
               [ "$attempt" -eq 1 ] && sleep 30
             done
@@ -86,6 +88,9 @@ jobs:
               echo "DOWN  $code  $name"
               down="${down}- **${name}**: HTTP ${code} from ${url}"$'\n'
             fi
+            # The backends' /health answers say which settings are configured (never
+            # their values). Keep them in the log: "up" alone hides a missing one.
+            case "$url" in *onrender.com*) echo "health  $name  $(jq -c . "$body" 2>/dev/null || true)" ;; esac
           done <<< "$targets"
           echo "backends=$backends" >> "$GITHUB_OUTPUT"
           {

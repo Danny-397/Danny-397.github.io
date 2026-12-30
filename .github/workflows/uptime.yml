@@ -17,7 +17,11 @@ name: Uptime
 
 on:
   schedule:
-    - cron: "17 14 * * *"   # daily, 14:17 UTC (off the hour, when GitHub cron is busiest)
+    # Daily, 14:17 UTC (off the hour, when GitHub cron is busiest). Monday has its own
+    # line because runs can start 14 h late: the backend check goes by which line
+    # fired, not by the day it happens to start on.
+    - cron: "17 14 * * 1"       # Monday: sites and backends
+    - cron: "17 14 * * 0,2-6"   # other days: sites only
   workflow_dispatch:
 
 permissions:
@@ -41,11 +45,13 @@ jobs:
 
       - name: Check every site and backend
         id: probe
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
         run: |
           # name|url — backends first. A cold Render instance takes ~50 s to boot,
           # so each URL gets a 120 s timeout and one retry before it counts as down.
-          # Backends (onrender.com) only on Mondays and manual runs: see the top.
-          if [ "$(date -u +%u)" = 1 ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+          # Backends (onrender.com) only on the Monday schedule and manual runs: see the top.
+          if [ "$SCHEDULE" = "17 14 * * 1" ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
             backends=yes
           else
             backends=no

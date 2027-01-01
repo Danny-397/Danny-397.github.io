@@ -220,7 +220,9 @@ to a temporary directory and cleaned up), or an uploaded archive (via the API).<
 <h2 id="5-risk-scoring-model-0100">5. Risk scoring model (0–100)<a class="anchor" href="#5-risk-scoring-model-0100" aria-label="Link to this section">#</a></h2>
 <p>Each finding carries a severity (<code>HIGH</code>, <code>MEDIUM</code>, <code>LOW</code>). The aggregate <strong>Quantum
 Risk Score</strong> is computed directly from findings — never hardcoded:</p>
-<pre><code>score = min(100, 15·HIGH + 5·MEDIUM + 1·LOW)
+<pre><code>points = 15·HIGH + 5·MEDIUM + 1·LOW
+score = points                                        up to 80 points
+score = 81 + 19 · log(points / 81) / log(15000 / 81)  above 80, rounded down, at most 100
 </code></pre>
 <div class="tablewrap"><table>
 <thead>
@@ -253,6 +255,8 @@ Risk Score</strong> is computed directly from findings — never hardcoded:</p>
 </tr>
 </tbody>
 </table></div>
+<p>Any HIGH finding makes the band at least Medium, so one or two Shor-breakable
+primitives (score 15 or 30) are never reported as good hygiene.</p>
 <p>The weighting reflects the qualitative difference between the two quantum threats:
 a HIGH finding (Shor-breakable; e.g. RSA, ECC) is weighted 15× a LOW finding
 (Grover-weakened but still secure; e.g. SHA-256, AES-128), because the former is
@@ -313,10 +317,10 @@ key/ciphertext sizes against standardized RSA-2048 and ML-KEM-768 for context.</
 Ground truth (<code>benchmark/labels.json</code>) is defined at <strong>(file, detection-family)</strong>
 granularity:</p>
 <ul>
-<li><strong><code>benchmark/positive/</code></strong> — nine known-vulnerable files spanning nine languages
+<li><strong><code>benchmark/positive/</code></strong> — ten known-vulnerable files spanning nine languages
 (Python, Java, JavaScript, Go, C#, PHP, Swift, Rust, Ruby).</li>
-<li><strong><code>benchmark/negative/</code></strong> — three files of safe code plus <strong>adversarial
-decoys</strong>: crypto names that appear only in <em>comments</em>, and <strong>word-boundary
+<li><strong><code>benchmark/negative/</code></strong> — eight files of safe code plus <strong>adversarial
+decoys</strong>: crypto names that appear only in <em>comments</em>, docstrings or messages, and <strong>word-boundary
 traps</strong> (<code>md5sumLabel</code>, <code>rc4legacyName</code>, <code>dsaCount</code>) that must <em>not</em> match.</li>
 </ul>
 <h3 id="82-metric-definitions">8.2 Metric definitions<a class="anchor" href="#82-metric-definitions" aria-label="Link to this section">#</a></h3>
@@ -340,7 +344,7 @@ enforced by <code>tests/test_benchmark.py</code>.</p>
 <tbody>
 <tr>
 <td>Files</td>
-<td>12 (9 positive, 3 negative/decoy)</td>
+<td>18 (10 positive, 8 negative/decoy)</td>
 </tr>
 <tr>
 <td>Languages</td>
@@ -348,11 +352,11 @@ enforced by <code>tests/test_benchmark.py</code>.</p>
 </tr>
 <tr>
 <td>Labeled findings</td>
-<td>24</td>
+<td>26</td>
 </tr>
 <tr>
 <td>True positives</td>
-<td>24</td>
+<td>26</td>
 </tr>
 <tr>
 <td>False positives</td>
@@ -376,14 +380,15 @@ enforced by <code>tests/test_benchmark.py</code>.</p>
 </tr>
 </tbody>
 </table></div>
-<p>The comment decoys yield zero false positives because the engine skips
-comment-only lines; the word-boundary traps are excluded by anchored patterns.
+<p>The comment decoys yield zero false positives because the engine masks
+comments and ordinary strings; the word-boundary traps are excluded by anchored patterns.
 Per-family and severity distributions, plus reproducible charts, are in
 <a href="https://github.com/Danny-397/Quantum-Safe-Scan/blob/main/benchmark/RESULTS.md">../benchmark/RESULTS.md</a>.</p>
 <h3 id="84-empirical-study">8.4 Empirical study<a class="anchor" href="#84-empirical-study" aria-label="Link to this section">#</a></h3>
 <p>Scanning eight widely-used open-source projects (<code>study/</code>, reproducible via
-<code>python study/run_study.py</code>) found <strong>88%</strong> contained at least one HIGH-risk
-(Shor-breakable) primitive, with an average Quantum Risk Score of <strong>72.9/100</strong>.
+<code>python study/run_study.py</code>) found <strong>88%</strong> had at least one HIGH finding
+(Shor-breakable, or MD5/SHA-1), with an average Quantum Risk Score of <strong>61.4/100</strong>
+(July 2026, when the score stopped at 100).
 The most common quantum-vulnerable primitives were RSA, ECC, legacy TLS, and
 MD5/SHA-1.</p>
 <hr />
@@ -396,13 +401,13 @@ prove a primitive is reachable, exploitable, or even live code.</li>
 <li><strong>Regex outside Python.</strong> Only Python receives AST-level precision. Other
 languages are regex-based, so unconventional crypto wrappers, aliasing, or
 dynamic dispatch can produce false negatives.</li>
-<li><strong>Comments and string literals.</strong> Comment-<em>only</em> lines are skipped, but a crypto
-name in a <em>trailing</em> comment or inside a string literal can still false-positive;
-block comments are only partially handled.</li>
-<li><strong>No dependency / transitive analysis.</strong> Cryptography invoked indirectly through
-third-party libraries (rather than named in the scanned source) is not detected
-— which is also why a clean scan is not a guarantee of safety.</li>
-<li><strong>Benchmark scale.</strong> The labeled corpus (12 files, 24 findings) is a regression
+<li><strong>Strings are ambiguous.</strong> Comments and ordinary strings are masked, but a string
+that is exactly an algorithm name is reported because it is often a setting. Some
+of those turn out to be labels.</li>
+<li><strong>Dependencies are matched by name.</strong> Manifests and lockfiles are checked against a
+list of known cryptography packages. Cryptography inside any other library is not
+detected, which is also why a clean scan is not a guarantee of safety.</li>
+<li><strong>Benchmark scale.</strong> The labeled corpus (18 files, 26 findings) is a regression
 benchmark, not a large-scale field study; 100% on it is not a claim of 100% on
 arbitrary code.</li>
 <li><strong>Demonstration scale.</strong> Shor runs on <code>N = 15</code> and Grover on small key spaces —
@@ -416,8 +421,8 @@ production-hardened cryptography.</li>
 <li><strong>Tree-sitter / multi-language AST.</strong> Replace regex for non-Python languages
 with concrete-syntax-tree parsing to recover AST-level precision across the
 board.</li>
-<li><strong>Dependency-aware detection.</strong> Resolve cryptographic usage through imported
-libraries and package manifests, not only first-party source.</li>
+<li><strong>Deeper dependency analysis.</strong> Follow calls into third-party libraries instead of
+matching package names.</li>
 <li><strong>Data-flow and reachability.</strong> Distinguish live, reachable cryptographic calls
 from dead code and test fixtures to sharpen the risk score.</li>
 <li><strong>Hybrid-PQC guidance.</strong> Emit concrete hybrid (classical + PQC) migration

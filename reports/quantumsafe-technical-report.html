@@ -197,12 +197,14 @@ to an indexed function, so an unrelated same-named function can't create a phant
 The pass is opt-in (<code>--taint</code>) and strictly <em>additive</em> (it never emits where the direct
 scan already fired), so it extends coverage without ever regressing precision.</p>
 <p><strong>Risk score (computed from findings, never hardcoded):</strong></p>
-<pre><code>score = min(100, 15·HIGH + 5·MEDIUM + 1·LOW)
+<pre><code>points = 15·HIGH + 5·MEDIUM + 1·LOW
+score = points                                        up to 80 points
+score = 81 + 19 · log(points / 81) / log(15000 / 81)  above 80, rounded down, at most 100
 </code></pre>
 <p>HIGH (Shor-breakable: RSA/ECC/DSA/DH, MD5/SHA-1) is weighted 15× LOW (Grover-weakened
 but still secure: SHA-256, AES-128) because the two threats are qualitatively different
 — one is catastrophic, the other a sizing concern. Bands: 0–30 Low · 31–60 Medium ·
-61–80 High · 81–100 Critical.</p>
+61–80 High · 81–100 Critical; any HIGH finding makes it at least Medium.</p>
 <p><strong>Six export formats:</strong> terminal table, JSON, <strong>SARIF</strong> (validated against the OASIS
 2.1.0 JSON Schema in the test suite, so GitHub code-scanning ingests it), <strong>CycloneDX
 CBOM</strong> (validated against the 1.6 crypto structure), HTML, and an embeddable SVG badge.</p>
@@ -310,7 +312,8 @@ implement RSA/ECC on purpose, so their large counts are expected; the telling si
 the application/infrastructure code — <code>django</code>, <code>botocore</code>, <code>requests</code>, <code>scrapy</code> — still
 reaching for quantum-vulnerable primitives.)</em></p>
 <p><strong>Empirical study.</strong> Across <strong>8</strong> widely-used projects (<code>study/</code>), <strong>88%</strong> contained a
-HIGH-risk (Shor-breakable) usage, at an average Quantum Risk Score of <strong>61.4/100</strong>.</p>
+HIGH-risk (Shor-breakable) usage, at an average Quantum Risk Score of <strong>61.4/100</strong>
+(July 2026, when the score stopped at 100).</p>
 <h2 id="5-the-post-quantum-fix-implemented">5. The post-quantum fix, implemented<a class="anchor" href="#5-the-post-quantum-fix-implemented" aria-label="Link to this section">#</a></h2>
 <p><code>pqc/lwe_kem.py</code> is a key-encapsulation mechanism on the <strong>LWE</strong> problem. Key generation
 publishes <code>(A, b = A·s + e mod q)</code> for a small error <code>e</code>; recovering the secret <code>s</code> is
@@ -395,7 +398,7 @@ window; private ranges, loopback, link-local (cloud instance metadata at
 <code>169.254.169.254</code>), carrier-grade NAT and the IPv4-mapped IPv6 forms of all of them are
 refused.</p>
 <h2 id="7-engineering">7. Engineering<a class="anchor" href="#7-engineering" aria-label="Link to this section">#</a></h2>
-<p>One shared engine behind CLI + API + dashboard; <strong>584 automated tests</strong>; CI; Docker and
+<p>One shared engine behind CLI + API + dashboard; <strong>681 automated tests</strong>; CI; Docker and
 <code>docker-compose</code>; a reusable <strong>GitHub Action</strong> (<code>action.yml</code>) that fails a build over a
 risk threshold; multi-service deploy configs; and a published PyPI package
 (<code>pip install quantumsafe-scan</code>, v0.3.0). The benchmark, real-world study, seeded recall

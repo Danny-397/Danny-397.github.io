@@ -78,7 +78,7 @@ HEADERS = {
         "title": "QuantumSafe: Detecting Quantum-Vulnerable Cryptography",
         "subtitle": "What the scanner is, how the hybrid AST/regex engine works, and how well "
                     "it measures against a labeled nine-language benchmark.",
-        "date": "July 2026",
+        "date": "July 2026, revised January 2027",
         "site": "quantumsafescan.com",
         "repo_pdf": "docs/QuantumSafe-Technical-Report.pdf",
     },
@@ -87,7 +87,7 @@ HEADERS = {
         "title": "Detecting Quantum-Vulnerable Cryptography and Guiding Post-Quantum Migration",
         "subtitle": "Long-form treatment: threat model, the mathematics of Shor and Grover, the "
                     "NIST replacement standards, and a from-scratch lattice-based KEM.",
-        "date": "July 2026",
+        "date": "July 2026, revised January 2027",
         "site": "quantumsafescan.com",
         "repo_pdf": "docs/QuantumSafe-Whitepaper.pdf",
     },

@@ -115,7 +115,7 @@ a specific user's holdings so its answers are about them.</p>
 </tr>
 <tr>
 <td>Tests</td>
-<td>304, across 27 files, run in GitHub Actions with flake8</td>
+<td>396, across 30 files, run in GitHub Actions with flake8</td>
 </tr>
 <tr>
 <td>Assistant</td>
@@ -407,7 +407,7 @@ calculated by the model itself, and is logged. This is a heuristic. It skips cou
 and indicator lengths, and it needed a rule for textbook levels: the first live answer was
 flagged for &quot;70&quot; in &quot;approaching overbought (typically 70+)&quot;, which is a rule of thumb, not
 data. For now it only logs.</p>
-<p><strong>Quality is measured, not asserted.</strong> <code>tests/ski_eval/</code> asks 24 questions through the
+<p><strong>Quality is measured, not asserted.</strong> <code>tests/ski_eval/</code> asks 27 questions through the
 real endpoint against fixed fixture data (including a fixture option chain), in three groups:
 lookups, portfolio risk, and honesty traps (short interest, trade-level options flow,
 tomorrow's close), plus 8 held-out questions written before any fix was made. Grading is
@@ -433,7 +433,7 @@ by design, and three are web figures it can't verify. Results and run links:
 <a href="https://github.com/Danny-397/Tradeski/blob/main/docs/ski-eval/README.md"><code>docs/ski-eval/</code></a>.</p>
 <hr />
 <h2 id="8-testing">8. Testing<a class="anchor" href="#8-testing" aria-label="Link to this section">#</a></h2>
-<p>337 tests across 27 files run on every push through GitHub Actions, alongside flake8 linting.
+<p>396 tests across 30 files run on every push through GitHub Actions, alongside flake8 linting.
 Coverage is weighted toward the code where correctness is checkable rather than the code
 that is merely tedious: indicator boundary conditions, authentication and token handling,
 database access and user scoping, the FRED and news clients against recorded payloads, the

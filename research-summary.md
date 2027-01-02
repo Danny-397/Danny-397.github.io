@@ -25,7 +25,7 @@ ranking took precision from **49.1% to 100%** on a 9-language benchmark at 100% 
 over 50 seeded cases. Audited 11,275 files; of 37 PyPI packages, 86% had a finding.
 Exports SARIF and CycloneDX CBOM, so it drops into real CI.
 
-**RL-Trader** · [4-page paper](reports/RL-Trader-Paper.pdf) · [DOI](https://doi.org/10.5281/zenodo.23843503) — PPO from scratch, aimed
+**RL-Trader** · [6-page paper](reports/RL-Trader-Paper.pdf) · [DOI](https://doi.org/10.5281/zenodo.23843503) — PPO from scratch, aimed
 at markets as a hostile testbed, asking whether an agent that looks brilliant once
 survives thirty runs. It doesn't. One seed showed **+275%** against a **+19%** benchmark.
 Two pre-registered studies then audited the result: they found and fixed two real flaws

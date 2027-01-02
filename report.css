@@ -27,6 +27,9 @@
 .doc {
   padding: var(--s5) 0 var(--s6);
 }
+/* Narrower than the 1180px column, .doc's own padding would wipe out the side
+   margins .wrap sets and leave the text touching both edges of the screen. */
+@media (max-width: 1220px) { .doc { padding-left: var(--s3); padding-right: var(--s3); } }
 .doc > h1 {
   font-family: var(--serif);
   font-size: clamp(1.8rem, 1.2rem + 2.4vw, 2.9rem);

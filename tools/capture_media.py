@@ -96,13 +96,6 @@ def alphaglyph(browser):
     stats = "#summary-stats"
     fit_width(page, stats, w)
     page.evaluate("s => scrollBy(0, document.querySelector(s).getBoundingClientRect().top - 90)", stats)
-    # shortcut: the site draws the SPY line about 49 trading days early (by position,
-    # not by date), so hide it with the chart's own legend. Delete this once fixed.
-    spy = page.evaluate("""() => {
-        const c = Chart.getChart('bt-chart'), i = c.legend.legendItems.findIndex(l => /SPY/.test(l.text));
-        const h = c.legend.legendHitBoxes[i], r = c.canvas.getBoundingClientRect();
-        return [r.x + h.left + h.width / 2, r.y + h.top + h.height / 2]; }""")
-    page.mouse.click(*spy)
     page.mouse.move(2, 2)
     page.wait_for_timeout(2500)
     box = page.locator(stats).bounding_box()

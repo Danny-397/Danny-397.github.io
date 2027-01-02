@@ -105,7 +105,8 @@ REPORTS = [
            assets=("../assets/draw_cycle.png",)),
     Report("alphaglyph-technical-report", "AlphaGlyph — Technical Report", "AlphaGlyph",
            "Alphaglyph", "docs/technical-report.md", "AlphaGlyph-Technical-Report.pdf",
-           "Signal generation, the risk layer, and the live trading loop."),
+           "How AlphaGlyph tests whether a backtest is skill or luck: overfitting probability, "
+           "deflated Sharpe, factor analysis and a public forecast record."),
     Report("tradeski-technical-report", "Tradeski — Technical Report", "Tradeski",
            "Tradeski", "docs/technical-report.md", "Tradeski-Technical-Report.pdf",
            "Streaming architecture, indicator maths on raw NumPy, and the screener."),
@@ -259,7 +260,8 @@ HEAD = """<!doctype html>
 <meta name="twitter:description" content="{blurb}">
 <meta name="twitter:image" content="https://danny-397.github.io/og-image.png">
 
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230F1319'/><text x='50' y='54' font-size='58' font-family='Georgia,serif' fill='%237FA6E8' text-anchor='middle' dominant-baseline='central'>D</text></svg>">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" sizes="96x96" type="image/png">
 <script>document.documentElement.className += " js";
 /* Apply the saved theme before first paint, as index.html and reports.html do. */
 try {{ var savedTheme = localStorage.getItem('theme');

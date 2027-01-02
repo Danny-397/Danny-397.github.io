@@ -4,12 +4,50 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://danny-397.github.io/</loc>
-    <lastmod>2026-10-18</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://danny-397.github.io/reports.html</loc>
-    <lastmod>2026-10-18</lastmod>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://danny-397.github.io/reports/rl-trader-paper.html</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://danny-397.github.io/reports/research-summary.html</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://danny-397.github.io/reports/verification-ledger.html</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://danny-397.github.io/reports/quantumsafe-technical-report.html</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://danny-397.github.io/reports/quantumsafe-whitepaper.html</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://danny-397.github.io/reports/rl-chess-technical-report.html</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://danny-397.github.io/reports/rl-chess-experiment-results.html</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://danny-397.github.io/reports/alphaglyph-technical-report.html</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://danny-397.github.io/reports/tradeski-technical-report.html</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://danny-397.github.io/reports/neural-canvas-technical-report.html</loc>
+    <priority>0.6</priority>
   </url>
 </urlset>

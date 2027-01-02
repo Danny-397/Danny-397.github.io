@@ -23,7 +23,8 @@
 <meta name="twitter:description" content="One page across all six projects: what each claimed, and what the numbers said.">
 <meta name="twitter:image" content="https://danny-397.github.io/og-image.png">
 
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230F1319'/><text x='50' y='54' font-size='58' font-family='Georgia,serif' fill='%237FA6E8' text-anchor='middle' dominant-baseline='central'>D</text></svg>">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" sizes="96x96" type="image/png">
 <script>document.documentElement.className += " js";
 /* Apply the saved theme before first paint, as index.html and reports.html do. */
 try { var savedTheme = localStorage.getItem('theme');
@@ -117,10 +118,10 @@ discovery, evaluated against its own overfitting. Combinatorial Purged Cross-Val
 puts the <strong>probability of backtest overfitting at 72%</strong> across a 42-variant grid, with
 about <strong>52%</strong> of in-sample Sharpe surviving out-of-sample. The figure is
 window-dependent, and the report documents that instability rather than quoting the
-friendlier run. 364 tests in CI.</p>
+friendlier run. 395 tests in CI.</p>
 <p><strong>Tradeski</strong> · <a href="https://www.tradeski.dev/">tradeski.dev</a> — Live market, macro, and
 sentiment data in one dashboard: 11 ticker symbols, 7 FRED series hourly, a 29-symbol
-screener, a retrieval-grounded assistant, 395 tests. Its most useful lesson was a bug:
+screener, a retrieval-grounded assistant, 396 tests. Its most useful lesson was a bug:
 live prices never reached the browser because the server emitted on one Socket.IO
 namespace while the client listened on another. Both halves were correct alone, and all
 71 tests passed throughout — every one of them tested a pure function, so no test

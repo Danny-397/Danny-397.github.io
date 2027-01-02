@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dan Lichtenberger — Selected Work</title>
-<meta name="description" content="Six projects by Dan Lichtenberger, built from scratch and running live: a post-quantum security scanner on PyPI, a deep reinforcement learning paper, a real-time market dashboard with an AI analyst, a backtesting lab, a self-taught chess engine, and hand-tracked interactive art.">
+<meta name="description" content="Six live projects by Dan Lichtenberger: a post-quantum security scanner, reinforcement learning research, market tools, a chess engine and webcam art.">
 <meta name="author" content="Dan Lichtenberger">
 <link rel="canonical" href="https://danny-397.github.io/">
 
@@ -22,7 +22,9 @@
 <meta name="twitter:description" content="Six deployed projects in post-quantum security, reinforcement learning, quantitative finance, and interactive art, each tested in CI and written up.">
 <meta name="twitter:image" content="https://danny-397.github.io/og-image.png">
 
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230F1319'/><text x='50' y='54' font-size='58' font-family='Georgia,serif' fill='%237FA6E8' text-anchor='middle' dominant-baseline='central'>D</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Dan Lichtenberger","url":"https://danny-397.github.io/"}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" sizes="96x96" type="image/png">
 <style>
   :root {
     --bg:      #EAE7DF;
@@ -358,7 +360,7 @@
     </div>
     <dl class="stats">
       <div><dt class="num">6 / 6</dt><dd>projects deployed and live</dd></div>
-      <div><dt class="num" data-claim="tests-total">1,997</dt><dd>automated tests running in CI</dd></div>
+      <div><dt class="num" data-claim="tests-total">2,090</dt><dd>automated tests running in CI</dd></div>
       <div><dt class="num">2</dt><dd>releases archived with DOIs on Zenodo</dd></div>
       <div><dt>PyPI</dt><dd>a security scanner anyone can install</dd></div>
     </dl>
@@ -399,7 +401,7 @@
       <dl class="metrics">
         <div><dt class="num">95%</dt><dd>precision on a random, hand-labeled sample of real-world findings</dd></div>
         <div><dt class="num">88%</dt><dd>recall on held-out real code</dd></div>
-        <div><dt class="num" data-claim="tests-quantumsafe">647</dt><dd>tests in CI</dd></div>
+        <div><dt class="num" data-claim="tests-quantumsafe">698</dt><dd>tests in CI</dd></div>
       </dl>
       <ul class="depth">
         <li><strong>Usage-aware detection</strong>A hybrid AST-and-regex engine that ignores comments and code nothing calls, raising precision from 49.1% for naive matching to 100% on its benchmark.</li>
@@ -468,7 +470,7 @@
       <dl class="metrics">
         <div><dt class="num">79%</dt><dd>on held-out assistant questions, written before any fix</dd></div>
         <div><dt class="num">6</dt><dd>live data pipelines in one interface</dd></div>
-        <div><dt class="num" data-claim="tests-tradeski">395</dt><dd>tests in CI</dd></div>
+        <div><dt class="num" data-claim="tests-tradeski">396</dt><dd>tests in CI</dd></div>
       </dl>
       <ul class="depth">
         <li><strong>Real-time backend</strong>A persistent WebSocket server feeds a static frontend, with caching tuned per data source and per-route rate limits to protect API budgets.</li>
@@ -490,7 +492,7 @@
       </div>
       <ul class="actions">
         <li><a class="btn" href="https://alphaglyph.org/backtest.html">Run a backtest ↗</a></li>
-        <li><a href="https://alphaglyph.org/tools.html">Research lab</a></li>
+        <li><a href="https://alphaglyph.org/research.html">Research lab</a></li>
         <li><a href="reports/alphaglyph-technical-report.html">Report</a></li>
         <li><a href="https://github.com/Danny-397/Alphaglyph">Source</a></li>
       </ul>
@@ -504,7 +506,7 @@
       <dl class="metrics">
         <div><dt class="num">106k</dt><dd>parameter transformer forecaster</dd></div>
         <div><dt class="num">512 MB</dt><dd>server it runs in, served as ONNX</dd></div>
-        <div><dt class="num" data-claim="tests-alphaglyph">364</dt><dd>tests in CI</dd></div>
+        <div><dt class="num" data-claim="tests-alphaglyph">395</dt><dd>tests in CI</dd></div>
       </dl>
       <ul class="depth">
         <li><strong>Skill versus luck</strong>Probabilistic and Deflated Sharpe ratios, combinatorial purged cross-validation, the probability of backtest overfitting, and Fama-French factor attribution.</li>
@@ -539,7 +541,7 @@
       <dl class="metrics">
         <div><dt class="num">1,000</dt><dd>self-play games of training</dd></div>
         <div><dt class="num">4,672</dt><dd>move logits in the policy head</dd></div>
-        <div><dt class="num" data-claim="tests-chess">76</dt><dd>tests in CI</dd></div>
+        <div><dt class="num" data-claim="tests-chess">86</dt><dd>tests in CI</dd></div>
       </dl>
       <ul class="depth">
         <li><strong>The AlphaZero loop</strong>A dual-headed ResNet reads an 18×8×8 position tensor; PUCT Monte-Carlo tree search uses it to look ahead; self-play generates the training data.</li>

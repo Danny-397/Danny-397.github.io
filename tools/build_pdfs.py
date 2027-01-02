@@ -69,7 +69,7 @@ HEADERS = {
         "subtitle": "Walk-forward simulation, Deflated Sharpe, and combinatorial purged "
                     "cross-validation — and a 72% probability that its own best strategy "
                     "is overfit.",
-        "date": "August 2026",
+        "date": "August 2026, revised December 2026",
         "site": "alphaglyph.org",
         "repo_pdf": "docs/AlphaGlyph-Technical-Report.pdf",
     },

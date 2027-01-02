@@ -101,7 +101,7 @@ overfitting</strong> (SPY, run 2026-08-01) — the in-sample winner lands in the
 out-of-sample more often than not. That is the headline result, and it is a negative
 one.</p>
 <ul>
-<li>19 REST endpoints, 358 automated tests in CI</li>
+<li>19 REST endpoints, 395 automated tests in CI</li>
 <li>Indicators implemented from first principles (SMA, EMA, RSI, MACD, ADX, Bollinger)</li>
 <li>Live at <a href="https://alphaglyph.org">alphaglyph.org</a></li>
 </ul>
@@ -339,6 +339,14 @@ window that closed at 16:15 ET would have recorded nothing. Calls are now accept
 before the outcome. A third, later schedule is a backup. Both records grade with the same rules
 (<a href="https://github.com/Danny-397/Alphaglyph/blob/main/backend/track_record.py"><code>track_record.py</code></a>), and <code>/health</code> now reports which database
 the live ledger is using.</p>
+<p><strong>Note, December 29, 2026:</strong> some calls were made with out-of-date earnings reports.
+Between November 6 and 27, 68 calls on AAPL, MSFT, AMZN, GOOGL and NVDA used a saved file
+from October 25 that was missing the company's newest report, and 35 of them, mostly AMZN
+and GOOGL, would have been different with it. On December 21, the calls on the eight
+individual stocks used reports from spring 2025 returned by an old data library; with
+current reports, AMZN and TSLA would have been neutral and META bearish. The saved file
+was updated on December 1 and the library on December 29, and every call stays exactly as
+logged, with none removed from the results because of this.</p>
 <hr />
 <h2 id="7-results">7. Results<a class="anchor" href="#7-results" aria-label="Link to this section">#</a></h2>
 <blockquote>
@@ -796,6 +804,46 @@ ratio, which is all the model knows. So single-stock backtests are much rougher 
 and the misses don't cancel within a stock. One day is a snapshot (the VIX was 25.6); the
 job reruns after every close as the archive grows, and the Options page shows the current
 figures.</p>
+<p><strong>A report the prices hadn't reached.</strong> Until 2026-11-18 the check never priced an upcoming
+earnings report: <code>reaction_days</code> places each report on the trading day the price reacts, and
+a report after the last close has no such day yet, so it was dropped. Every archived
+contract counted as &quot;not spanning a report&quot; and was priced without the report's move (the
+backtests themselves were unaffected: a past report's reaction day is in the prices).
+<code>pricing_context</code> now estimates an upcoming report's reaction day from the calendar and
+prices its move by the same rule as any other report. Over 2026-11-06 to 11-17, NVDA's 1,343
+contracts spanning its 11-17 report are now flagged, and the honest split is: single stocks
+miss by 6.0 points on expiries before their next report and by 16.2 points through one.</p>
+<p>That second figure is one report: NVDA's was the only one inside the archive's expiries, and
+NVDA's options were already 22 points under the market before it. Measured directly, the
+market priced NVDA's report as a 7-9% move against the model's 4-5% (the mean square of its
+last eight reactions). An earlier version of this section generalised that into &quot;the market
+prices a coming report more richly than past reactions&quot;; a cross-section says otherwise.
+<code>earnings_moves()</code> takes every single stock in Tradeski's nightly chains with a report between
+two saved expiries and compares the move the market prices (the variance the first expiry
+after the report carries beyond the last one before it) with the model's. On 2026-11-18,
+across 13 stocks, the median ratio was 1.0 (0.80-1.21 for the middle half, 0.42 for MU to
+1.73 for JPM): the model's earnings premium is right on average and wrong for individual
+stocks, and a market-wide factor fitted on the other stocks, scored on each in turn, cut the
+typical move error only from 1.8 to 1.7 points (better for 7 of 13). So the earnings model is unchanged; the check reruns
+nightly and the Options page shows it.</p>
+<p><strong>An opt-in factor per stock.</strong> Most of a single stock's miss is a level the model doesn't
+know: META's options trade well above its recent realized volatility times the market's
+ratio. <code>calibration()</code> fits, per single stock, the median ratio of market to model IV over
+near-the-money contracts (25-60 delta, 11-60 days, no report inside), on the first half of
+the archived days, and scores it on the second half over every usable contract. On
+2026-11-12 to 11-17 the typical single-stock miss fell from 6.0 to 4.4 points, but only 4 of 9
+stocks improved: large, persistent gaps (META 14.2 to 7.4, GOOGL 12.6 to 7.0, TSLA 5.6 to 4.0)
+shrink, while stocks the model already priced well (AAPL, MSFT, JPM, RDW) get slightly worse.
+Index funds got worse too, so they are left out. Eight days can't say whether a stock's
+premium held over a five-year backtest, so the factor is off by default; ticking &quot;Match
+recent real quotes&quot; applies it (refit on every archived day), and the result shows the
+default model's figures beside it. The gain didn't last for every stock: once the model's
+own volatility caught up after the late-November swings, the factors fitted before them
+overshot, and on 2026-11-27 to 12-24 the typical miss rose from 6.2 to 7.5 points (GOOGL 5.6
+to 13.1, META 4.8 to 12.1). So the factor is unavailable for any stock whose later days it
+made worse, rechecked at every run. It matters: META short puts 2021-2026 return +17.4% a
+year with the default model and +39.6% with the factor of the first eight days (×1.39); long
+calls +10.7% and −12.0%.</p>
 <h3 id="92-results-on-spy">9.2 Results on SPY<a class="anchor" href="#92-results-on-spy" aria-label="Link to this section">#</a></h3>
 <p>On SPY over 2021-11-08 → 2026-11-06 (30 days to expiry, weekly expiries, default sizing
 and costs):</p>
@@ -1319,7 +1367,7 @@ that, which free data cannot check.</p>
 <pre><code class="language-bash">git clone https://github.com/Danny-397/Alphaglyph
 cd Alphaglyph/backend
 pip install -r requirements.txt
-pytest                     # 358 tests
+pytest                     # 395 tests
 python app.py              # http://localhost:5000
 cd .. &amp;&amp; node --test tests/js/*.test.cjs        # the page's link and CSV helpers
 python tools/options_validation.py              # refit and recheck against Cboe's indices

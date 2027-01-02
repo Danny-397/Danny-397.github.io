@@ -5,3 +5,4 @@ artifact.html
 writing.html
 essays/
 __pycache__/
+.capture-cache/

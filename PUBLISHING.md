@@ -50,16 +50,16 @@ colophon ("On the screens"), so it has to stay true.
 
 | File | What it is | How it was produced |
 | --- | --- | --- |
-| `rltrader-lab.mp4` | Agent Playground running an episode | Playwright: load the lab, click `#pg-run`, record |
-| `rltrader-arms.webp` | The memorised-vs-generalised figure | Element screenshot of `#rs-arms` |
-| `quantumsafe-scan.webp` | A real snippet scan | Click `#demo-sample`, screenshot the result panel |
-| `alphaglyph-replay.mp4` | "Watch it trade" day-by-day replay | Run a backtest, press Play on the replay, record |
+| `rltrader-lab.mp4` | Agent Playground: stepping through a finished episode | `python tools/capture_media.py rltrader` |
+| `rltrader-arms.webp` | The memorised-vs-generalised figure | `python tools/capture_media.py rltrader-arms` (kept here, not shown on the page) |
+| `quantumsafe-scan.webp` | A real snippet scan | `python tools/capture_media.py quantumsafe` |
+| `alphaglyph-replay.mp4` | A finished backtest: equity curve, validation report, trades | `python tools/capture_media.py alphaglyph` |
 | `pieces/*.svg` | Chess piece art for the live boards (showcase slide + Chess Engine section) | Copied from `RL-Chess-Engine/web/static/pieces/` (Cburnett set); the boards are built by the script at the end of `index.html`, no recording |
-| `tradeski-dashboard.webp` | The terminal with the backend up | From `Tradeski/docs/screenshots/dashboard.png` |
+| `tradeski-dashboard.webp` | The dashboard with the backend up and its sample portfolio open | `python tools/capture_media.py tradeski` |
 | `neuralcanvas-paint.mp4` | The brush engine in idle mode | See the camera note below |
 
-Recordings are captured as Playwright video (VP8 `.webm`), then cropped and
-re-encoded to H.264 `.mp4`. **Do not ship these as GIFs** — the same 12-second
+After redesigning a project, re-run its command above and look at the result:
+the script records the live site frame by frame and encodes H.264 `.mp4`. **Do not ship these as GIFs** — the same 12-second
 Neural Canvas clip is 178 KB as MP4 and 12 MB as a GIF, because glowing
 gradients on black are close to the worst case for a 256-colour palette. The
 `<video muted loop playsinline>` elements behave exactly like a GIF, lazy-load
